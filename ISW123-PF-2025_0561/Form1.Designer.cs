@@ -149,6 +149,7 @@ namespace ISW123_PF_2025_0561
             Name = "frmPrincipal";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "El Salon De Rosa";
+            Load += frmPrincipal_Load;
             ResumeLayout(false);
             PerformLayout();
         }

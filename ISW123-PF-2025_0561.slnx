@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="ISW123-PF-2025_0561/ISW123-PF-2025_0561.csproj" />
+  <Project Path="ISW123-PF-2025_0561/SalonRosa.Presentacion.csproj" />
+  <Project Path="Salon_Rosa.Datos/Salon_Rosa.Datos.csproj" Id="948c48f8-5189-4dfd-9ef7-a0f684f31329" />
+  <Project Path="Salon_Rosa.Negocios/Salon_Rosa.Negocios.csproj" Id="65bbef27-acad-4c99-b923-3921609a2f8c" />
 </Solution>

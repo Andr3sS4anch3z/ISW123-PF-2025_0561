@@ -15,6 +15,7 @@
     <Folder Include="Excepciones\" />
     <Folder Include="Eventos\" />
     <Folder Include="Extensiones\" />
+    <Folder Include="BLL\" />
     <Folder Include="Reglas\" />
   </ItemGroup>
 

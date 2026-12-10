@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
-using Salon_Rosa.Datos.Conexion;
-using Salon_Rosa.Datos.Modelos;
 
-namespace Salon_Rosa.Datos.CRUD
+
+namespace Salon_Rosa.Datos
 {
     public class ServicioDAL
     {

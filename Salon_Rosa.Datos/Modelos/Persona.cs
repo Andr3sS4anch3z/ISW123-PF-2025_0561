@@ -1,5 +1,5 @@
 using System;
-namespace Salon_Rosa.Datos.Modelos
+namespace Salon_Rosa.Datos
 {
     public abstract class Persona
     {

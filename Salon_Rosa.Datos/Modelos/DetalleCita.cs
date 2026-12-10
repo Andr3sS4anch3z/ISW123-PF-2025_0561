@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Salon_Rosa.Datos.Modelos
+namespace Salon_Rosa.Datos
 {
     public record class DetalleCita(int Cod_Cita,
         string Cliente,

@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using System;
 
-namespace Salon_Rosa.Datos.Conexion
+namespace Salon_Rosa.Datos
 {
     public static class ConexionBD
     {

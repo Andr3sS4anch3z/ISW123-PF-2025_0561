@@ -12,9 +12,6 @@
 
   <ItemGroup>
     <Folder Include="Entidades\" />
-    <Folder Include="Excepciones\" />
-    <Folder Include="Eventos\" />
-    <Folder Include="Extensiones\" />
     <Folder Include="Reglas\" />
   </ItemGroup>
 

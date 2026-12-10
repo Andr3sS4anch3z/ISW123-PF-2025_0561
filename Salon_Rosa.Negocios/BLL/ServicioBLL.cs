@@ -1,12 +1,10 @@
 using Microsoft.Data.SqlClient;
 using Salon_Rosa.Datos;
-using Salon_Rosa.Datos.CRUD;
-using Salon_Rosa.Datos.Modelos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Salon_Rosa.Negocios.BLL
+namespace Salon_Rosa.Negocios
 {
     public class ServicioBLL
     { 

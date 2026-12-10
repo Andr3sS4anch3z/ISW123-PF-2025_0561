@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 
 
-namespace Salon_Rosa.Negocios.BLL
+namespace Salon_Rosa.Negocios
 {
     // Validaciones que se repiten en varias clases de negocios
     public class Validaciones

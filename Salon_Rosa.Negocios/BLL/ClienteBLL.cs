@@ -1,10 +1,9 @@
 using Microsoft.Data.SqlClient;
 using Salon_Rosa.Datos;
-using Salon_Rosa.Datos.Modelos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Salon_Rosa.Datos.CRUD.ClinteDAL;
+
 
 namespace Salon_Rosa.Negocios.BLL
 {

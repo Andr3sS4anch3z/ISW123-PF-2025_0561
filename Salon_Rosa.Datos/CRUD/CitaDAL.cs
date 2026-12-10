@@ -1,10 +1,8 @@
 using Microsoft.Data.SqlClient;
-using Salon_Rosa.Datos.Conexion;
-using Salon_Rosa.Datos.Modelos;
 using System;
 using System.Collections.Generic;
 
-namespace Salon_Rosa.Datos.CRUD
+namespace Salon_Rosa.Datos
 {
     public class CitaDAL
     {

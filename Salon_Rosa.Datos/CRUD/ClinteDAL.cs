@@ -1,15 +1,11 @@
 using Microsoft.Data.SqlClient;
-using Salon_Rosa.Datos.Conexion;
-using Salon_Rosa.Datos.Modelos;
 using System;
 using System.Collections.Generic;
 
-namespace Salon_Rosa.Datos.CRUD
+namespace Salon_Rosa.Datos
 {
-    public class ClinteDAL
+    public class ClienteDAL
     {
-        public class ClienteDAL
-        {
             public bool Insertar(Cliente c)
             {
                 using (var con = ConexionBD.ObtenerConexion())
@@ -148,6 +144,6 @@ namespace Salon_Rosa.Datos.CRUD
                     FechaRegistro = reader.GetDateTime(4)
                 };
             }
-        }
+       
     }
 }

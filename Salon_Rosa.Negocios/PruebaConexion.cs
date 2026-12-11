@@ -1,4 +1,4 @@
-using Salon_Rosa.Datos.Conexion;
+using Salon_Rosa.Datos;
 
 namespace Salon_Rosa.Negocios
 {

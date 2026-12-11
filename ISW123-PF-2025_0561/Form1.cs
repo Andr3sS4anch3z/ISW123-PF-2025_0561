@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Salon_Rosa.Negocios;
 
 namespace ISW123_PF_2025_0561

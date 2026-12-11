@@ -16,7 +16,7 @@ namespace Salon_Rosa.Negocios
             get
             {
                 return "[" + Fecha.ToString("h:mm tt") + "] Cita #" + Cod_Cita +
-                       " pasó de " + EstadoAnterior + " a " + EstadoNuevo;
+                       " pasÃ³ de " + EstadoAnterior + " a " + EstadoNuevo;
             }
         }
 

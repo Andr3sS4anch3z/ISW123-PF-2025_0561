@@ -1,222 +1,143 @@
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Salon_Rosa.Datos
 {
     public class CitaDAL
     {
-        private const string Columnas =
-            "Cod_Cita, Cod_Cliente, Cod_Estilista, Cod_Servicio, FechaHoraInicio, FechaHoraFin, Estado, PrecioCobrado, Comision";
-
         public bool Insertar(Cita c)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                INSERT INTO CITA (Cod_Cliente, Cod_Estilista, Cod_Servicio, FechaHoraInicio, FechaHoraFin, Estado, PrecioCobrado)
-                VALUES (@Cliente, @Estilista, @Servicio, @Inicio, @Fin, @Estado, @Precio)", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Cliente", c.Cod_Cliente);
-                cmd.Parameters.AddWithValue("@Estilista", c.Cod_Estilista);
-                cmd.Parameters.AddWithValue("@Servicio", c.Cod_Servicio);
-                cmd.Parameters.AddWithValue("@Inicio", c.FechaHoraInicio);
-                cmd.Parameters.AddWithValue("@Fin", c.FechaHoraFin);
-                cmd.Parameters.AddWithValue("@Estado", c.Estado.ToString());
-                cmd.Parameters.AddWithValue("@Precio", c.PrecioCobrado);
-
-                int filas = cmd.ExecuteNonQuery();
-                return filas > 0;
+                c.Comision = null;
+                db.Citas.Add(c);
+                return db.SaveChanges() > 0;
             }
         }
 
         public List<Cita> ObtenerTodos()
         {
-            var lista = new List<Cita>();
-
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(
-                "SELECT " + Columnas + " FROM CITA ORDER BY FechaHoraInicio", con))
-            using (var reader = cmd.ExecuteReader())
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                while (reader.Read())
-                {
-                    lista.Add(LeerCita(reader));
-                }
+                return db.Citas.AsNoTracking().OrderBy(c => c.FechaHoraInicio).ToList();
             }
-            return lista;
         }
 
-        public Cita ObtenerPorId(int codCita)
+        public Cita? ObtenerPorId(int codCita)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(
-                "SELECT " + Columnas + " FROM CITA WHERE Cod_Cita = @Cod", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Cod", codCita);
-                using (var reader = cmd.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        return LeerCita(reader);
-                    }
-                    return null;
-                }
+                return db.Citas.AsNoTracking().FirstOrDefault(c => c.Cod_Cita == codCita);
             }
         }
 
-        // Citas activas (no canceladas) de un estilista en un dÌa.
+        // Citas activas (no canceladas) de un estilista en un d√≠a.
         // La capa de negocios las usa para detectar choques de horario (regla 3).
         public List<Cita> ObtenerPorEstilistaYDia(int codEstilista, DateTime fecha)
         {
-            var lista = new List<Cita>();
             DateTime dia = fecha.Date;
+            DateTime diaSiguiente = dia.AddDays(1);
 
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                SELECT " + Columnas + @"
-                FROM CITA
-                WHERE Cod_Estilista = @Estilista
-                  AND Estado <> 'Cancelada'
-                  AND FechaHoraInicio >= @Dia
-                  AND FechaHoraInicio < @DiaSiguiente
-                ORDER BY FechaHoraInicio", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Estilista", codEstilista);
-                cmd.Parameters.AddWithValue("@Dia", dia);
-                cmd.Parameters.AddWithValue("@DiaSiguiente", dia.AddDays(1));
-
-                using (var reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        lista.Add(LeerCita(reader));
-                    }
-                }
+                return db.Citas.AsNoTracking()
+                    .Where(c => c.Cod_Estilista == codEstilista
+                             && c.Estado != EstadoCita.Cancelada
+                             && c.FechaHoraInicio >= dia
+                             && c.FechaHoraInicio < diaSiguiente)
+                    .OrderBy(c => c.FechaHoraInicio)
+                    .ToList();
             }
-            return lista;
         }
 
         // JOIN de CITA con CLIENTE, ESTILISTA y SERVICIO: llena la lista de frmCitas
         public List<DetalleCita> ObtenerDetalle()
         {
-            var lista = new List<DetalleCita>();
-
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                SELECT  c.Cod_Cita,
-                        cl.Nombre + ' ' + cl.Apellido,
-                        e.Nombre  + ' ' + e.Apellido,
-                        s.Nombre,
-                        c.FechaHoraInicio, c.FechaHoraFin, c.Estado, c.PrecioCobrado, c.Comision
-                FROM CITA c
-                JOIN CLIENTE   cl ON cl.Cod_Cliente  = c.Cod_Cliente
-                JOIN ESTILISTA e  ON e.Cod_Estilista = c.Cod_Estilista
-                JOIN SERVICIO  s  ON s.Cod_Servicio  = c.Cod_Servicio
-                ORDER BY c.FechaHoraInicio", con))
-            using (var reader = cmd.ExecuteReader())
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                while (reader.Read())
-                {
-                    lista.Add(new DetalleCita(
-                        reader.GetInt32(0),
-                        reader.GetString(1),
-                        reader.GetString(2),
-                        reader.GetString(3),
-                        reader.GetDateTime(4),
-                        reader.GetDateTime(5),
-                        Enum.Parse<EstadoCita>(reader.GetString(6)),
-                        reader.GetDecimal(7),
-                        reader.IsDBNull(8) ? (decimal?)null : reader.GetDecimal(8)));
-                }
+                var filas = (from c in db.Citas.AsNoTracking()
+                             join cl in db.Clientes on c.Cod_Cliente equals cl.Cod_Cliente
+                             join e in db.Estilistas on c.Cod_Estilista equals e.Cod_Estilista
+                             join s in db.Servicios on c.Cod_Servicio equals s.Cod_Servicio
+                             orderby c.FechaHoraInicio
+                             select new
+                             {
+                                 c.Cod_Cita,
+                                 Cliente = cl.Nombre + " " + cl.Apellido,
+                                 Estilista = e.Nombre + " " + e.Apellido,
+                                 Servicio = s.Nombre,
+                                 c.FechaHoraInicio,
+                                 c.FechaHoraFin,
+                                 c.Estado,
+                                 c.PrecioCobrado,
+                                 c.Comision
+                             }).ToList();
+
+                return filas.Select(f => new DetalleCita(
+                    f.Cod_Cita, f.Cliente, f.Estilista, f.Servicio,
+                    f.FechaHoraInicio, f.FechaHoraFin, f.Estado,
+                    f.PrecioCobrado, f.Comision)).ToList();
             }
-            return lista;
         }
 
-        // JOIN + GROUP BY: comisiones de las citas completadas entre dos fechas (inclusive)
+        // Comisiones de las citas completadas entre dos fechas (inclusive).
+        // SQLite no suma decimales, as√≠ que se agrupa en memoria.
         public List<ComisionEstilista> ObtenerComisiones(DateTime desde, DateTime hasta)
         {
-            var lista = new List<ComisionEstilista>();
+            DateTime ini = desde.Date;
+            DateTime fin = hasta.Date.AddDays(1);
 
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                SELECT  e.Cod_Estilista,
-                        e.Nombre + ' ' + e.Apellido AS Estilista,
-                        COUNT(*)                    AS CitasCompletadas,
-                        SUM(c.Comision)             AS TotalComision
-                FROM CITA c
-                JOIN ESTILISTA e ON e.Cod_Estilista = c.Cod_Estilista
-                WHERE c.Estado = 'Completada'
-                  AND c.FechaHoraInicio >= @Desde
-                  AND c.FechaHoraInicio < @Hasta
-                GROUP BY e.Cod_Estilista, e.Nombre, e.Apellido
-                ORDER BY Estilista", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Desde", desde.Date);
-                cmd.Parameters.AddWithValue("@Hasta", hasta.Date.AddDays(1));
+                var filas = (from c in db.Citas.AsNoTracking()
+                             join e in db.Estilistas on c.Cod_Estilista equals e.Cod_Estilista
+                             where c.Estado == EstadoCita.Completada
+                                && c.FechaHoraInicio >= ini
+                                && c.FechaHoraInicio < fin
+                             select new { e.Cod_Estilista, e.Nombre, e.Apellido, c.Comision }).ToList();
 
-                using (var reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        lista.Add(new ComisionEstilista(
-                            reader.GetInt32(0),
-                            reader.GetString(1),
-                            reader.GetInt32(2),
-                            reader.GetDecimal(3)));
-                    }
-                }
+                return filas
+                    .GroupBy(f => new { f.Cod_Estilista, f.Nombre, f.Apellido })
+                    .Select(g => new ComisionEstilista(
+                        g.Key.Cod_Estilista,
+                        g.Key.Nombre + " " + g.Key.Apellido,
+                        g.Count(),
+                        g.Sum(x => x.Comision ?? 0m)))
+                    .OrderBy(x => x.Estilista)
+                    .ToList();
             }
-            return lista;
         }
 
         // Para Confirmada y Cancelada. Para Completada se usa Completar,
-        // porque la tabla exige que una cita completada tenga comisiÛn.
+        // porque una cita completada debe tener comisi√≥n.
         public bool CambiarEstado(int codCita, EstadoCita nuevoEstado)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(
-                "UPDATE CITA SET Estado = @Estado WHERE Cod_Cita = @Cod", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Cod", codCita);
-                cmd.Parameters.AddWithValue("@Estado", nuevoEstado.ToString());
+                var cita = db.Citas.Find(codCita);
+                if (cita == null) return false;
 
-                int filas = cmd.ExecuteNonQuery();
-                return filas > 0;
+                cita.Estado = nuevoEstado;
+                db.SaveChanges();
+                return true;
             }
         }
 
-        // Pasa la cita a Completada y guarda su comisiÛn en la misma operaciÛn (regla 5)
+        // Pasa la cita a Completada y guarda su comisi√≥n en la misma operaci√≥n (regla 5)
         public bool Completar(int codCita, decimal comision)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                UPDATE CITA SET
-                    Estado   = 'Completada',
-                    Comision = @Comision
-                WHERE Cod_Cita = @Cod", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Cod", codCita);
-                cmd.Parameters.AddWithValue("@Comision", comision);
+                var cita = db.Citas.Find(codCita);
+                if (cita == null) return false;
 
-                int filas = cmd.ExecuteNonQuery();
-                return filas > 0;
+                cita.Estado = EstadoCita.Completada;
+                cita.Comision = comision;
+                db.SaveChanges();
+                return true;
             }
-        }
-
-        private Cita LeerCita(SqlDataReader reader)
-        {
-            return new Cita
-            {
-                Cod_Cita = reader.GetInt32(0),
-                Cod_Cliente = reader.GetInt32(1),
-                Cod_Estilista = reader.GetInt32(2),
-                Cod_Servicio = reader.GetInt32(3),
-                FechaHoraInicio = reader.GetDateTime(4),
-                FechaHoraFin = reader.GetDateTime(5),
-                Estado = Enum.Parse<EstadoCita>(reader.GetString(6)),
-                PrecioCobrado = reader.GetDecimal(7),
-                Comision = reader.IsDBNull(8) ? (decimal?)null : reader.GetDecimal(8)
-            };
         }
     }
 }

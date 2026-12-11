@@ -1,8 +1,9 @@
+using Microsoft.Data.SqlClient;
+using Salon_Rosa.Datos;
+using Salon_Rosa.Negocios.Reglas;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Data.SqlClient;
-using Salon_Rosa.Datos;
 
 namespace Salon_Rosa.Negocios
 {
@@ -124,14 +125,13 @@ namespace Salon_Rosa.Negocios
         // Dos citas se cruzan si cada una empieza antes de que termine la otra
         private void ValidarChoque(int codEstilista, DateTime inicio, DateTime fin)
         {
-            List<Cita> citasDelDia = _citaDAL.ObtenerPorEstilistaYDia(codEstilista, inicio);
+            Agenda agenda = new Agenda(_citaDAL.ObtenerPorEstilistaYDia(codEstilista, inicio));
+            CitaProgramada propuesta = new CitaProgramada(0, inicio, fin);
 
-            Cita choque = citasDelDia.FirstOrDefault(otra =>
-                inicio < otra.FechaHoraFin && otra.FechaHoraInicio < fin);
-
+            CitaProgramada choque = agenda.BuscarChoque(propuesta);
             if (choque != null)
             {
-                throw new CitaSolapadaException(choque.FechaHoraInicio, choque.FechaHoraFin);
+                throw new CitaSolapadaException(choque.Inicio, choque.Fin);
             }
         }
 

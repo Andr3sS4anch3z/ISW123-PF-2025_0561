@@ -1,5 +1,5 @@
 using Salon_Rosa.Datos;
-using Salon_Rosa.Negocios.BLL;
+using Salon_Rosa.Negocios;
 using System;
 using System.IO;
 

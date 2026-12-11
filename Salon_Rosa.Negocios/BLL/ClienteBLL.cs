@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 
-namespace Salon_Rosa.Negocios.BLL
+namespace Salon_Rosa.Negocios
 {
     public class ClienteBLL
     {

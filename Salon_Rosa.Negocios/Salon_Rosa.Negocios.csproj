@@ -10,9 +10,4 @@
     <ProjectReference Include="..\Salon_Rosa.Datos\Salon_Rosa.Datos.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Entidades\" />
-    <Folder Include="Reglas\" />
-  </ItemGroup>
-
 </Project>

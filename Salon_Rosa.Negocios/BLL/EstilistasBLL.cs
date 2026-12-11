@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Salon_Rosa.Datos;
 using System;
 using System.Collections.Generic;
@@ -14,7 +13,7 @@ namespace Salon_Rosa.Negocios
 
         public string Registrar(Estilista e)
         {
-            string error = ValidarYLimpiar(e);
+            string? error = ValidarYLimpiar(e);
             if (error != null)
             {
                 return error;
@@ -24,7 +23,7 @@ namespace Salon_Rosa.Negocios
             {
                 if (_dal.ExisteTelefono(e.Telefono, 0))
                 {
-                    return "ERROR: Ya existe un estilista con ese teléfono.";
+                    return "ERROR: Ya existe un estilista con ese telÃ©fono.";
                 }
 
                 bool ok = _dal.Insertar(e);
@@ -32,11 +31,11 @@ namespace Salon_Rosa.Negocios
                     ? "OK: Estilista registrado exitosamente."
                     : "ERROR: No se pudo guardar en la base de datos.";
             }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            catch (Exception ex) when (ErroresBD.EsDuplicado(ex))
             {
-                return "ERROR: Ya existe un estilista con ese teléfono.";
+                return "ERROR: Ya existe un estilista con ese telÃ©fono.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -49,7 +48,7 @@ namespace Salon_Rosa.Negocios
                 return "ERROR: Debe seleccionar un estilista.";
             }
 
-            string error = ValidarYLimpiar(e);
+            string? error = ValidarYLimpiar(e);
             if (error != null)
             {
                 return error;
@@ -59,7 +58,7 @@ namespace Salon_Rosa.Negocios
             {
                 if (_dal.ExisteTelefono(e.Telefono, e.Cod_Estilista))
                 {
-                    return "ERROR: Ya existe otro estilista con ese teléfono.";
+                    return "ERROR: Ya existe otro estilista con ese telÃ©fono.";
                 }
 
                 bool ok = _dal.Actualizar(e);
@@ -67,11 +66,11 @@ namespace Salon_Rosa.Negocios
                     ? "OK: Estilista actualizado exitosamente."
                     : "ERROR: El estilista no existe.";
             }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            catch (Exception ex) when (ErroresBD.EsDuplicado(ex))
             {
-                return "ERROR: Ya existe otro estilista con ese teléfono.";
+                return "ERROR: Ya existe otro estilista con ese telÃ©fono.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -87,12 +86,12 @@ namespace Salon_Rosa.Negocios
                 : todos.Where(e => e.Activo).ToList();
         }
 
-        public Estilista ObtenerPorId(int codEstilista)
+        public Estilista? ObtenerPorId(int codEstilista)
         {
             return _dal.ObtenerPorId(codEstilista);
         }
 
-        // Búsqueda sin importar mayúsculas ni minúsculas
+        // BÃºsqueda sin importar mayÃºsculas ni minÃºsculas
         public List<Estilista> Buscar(string texto, bool incluirInactivos)
         {
             List<Estilista> lista = ObtenerTodos(incluirInactivos);
@@ -111,7 +110,7 @@ namespace Salon_Rosa.Negocios
                 .ToList();
         }
 
-        private string ValidarYLimpiar(Estilista e)
+        private string? ValidarYLimpiar(Estilista e)
         {
             if (string.IsNullOrWhiteSpace(e.Nombre) ||
                 string.IsNullOrWhiteSpace(e.Apellido) ||
@@ -127,7 +126,7 @@ namespace Salon_Rosa.Negocios
 
             if (!Validaciones.TelefonoValido(e.Telefono, out string telefono))
             {
-                return "ERROR: El teléfono debe tener 10 dígitos (ejemplo: 809-555-0201).";
+                return "ERROR: El telÃ©fono debe tener 10 dÃ­gitos (ejemplo: 809-555-0201).";
             }
 
             e.Nombre = e.Nombre.Trim();

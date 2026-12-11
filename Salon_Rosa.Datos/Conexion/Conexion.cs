@@ -1,30 +1,51 @@
-using Microsoft.Data.SqlClient;
 using System;
+using System.IO;
 
 namespace Salon_Rosa.Datos
 {
     public static class ConexionBD
     {
-        private const string CadenaConexion =
-            "Server=(localdb)\\MSSQLLocalDB;Database=SalonRosa;Trusted_Connection=True;TrustServerCertificate=True;";
+        // El archivo SQLite vive junto al ejecutable
+        public static string RutaBaseDatos { get; } =
+            Path.Combine(AppContext.BaseDirectory, "SalonRosa.db");
 
-        public static SqlConnection ObtenerConexion()
+        private static readonly object _candado = new object();
+        private static bool _creada;
+
+        // Crea un contexto nuevo; la base de datos y sus tablas se crean la primera vez
+        public static SalonRosaContext ObtenerContexto()
         {
-            return new SqlConnection(CadenaConexion);
+            var ctx = new SalonRosaContext();
+            if (!_creada)
+            {
+                lock (_candado)
+                {
+                    if (!_creada)
+                    {
+                        ctx.Database.EnsureCreated();
+                        _creada = true;
+                    }
+                }
+            }
+            return ctx;
         }
 
         public static bool ProbarConexion(out string mensaje)
         {
             try
             {
-                using (SqlConnection conexion = ObtenerConexion())
+                using (var ctx = ObtenerContexto())
                 {
-                    conexion.Open();
-                    mensaje = "Conexión exitosa a la base de datos " + conexion.Database;
-                    return true;
+                    if (ctx.Database.CanConnect())
+                    {
+                        mensaje = "ConexiÃ³n exitosa a la base de datos " + RutaBaseDatos;
+                        return true;
+                    }
+                    mensaje = "No se pudo conectar a la base de datos.";
+                    return false;
                 }
             }
-            catch (SqlException ex)
+            catch (Exception ex)
             {
                 mensaje = "No se pudo conectar: " + ex.Message;
                 return false;

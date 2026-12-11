@@ -4,12 +4,12 @@ namespace Salon_Rosa.Negocios
 {
     public static class FechaExtensiones
     {
-        // Regla 1: lunes a s·bado, de 9:00 AM a 7:00 PM
+        // Regla 1: lunes a s√°bado, de 9:00 AM a 7:00 PM
         public static readonly TimeSpan Apertura = new TimeSpan(9, 0, 0);
         public static readonly TimeSpan Cierre = new TimeSpan(19, 0, 0);
 
-        // MÈtodo de extensiÛn: se usa como  inicio.EstaEnHorarioLaboral(fin)
-        // La cita debe empezar y terminar el mismo dÌa, dentro del horario, y no en domingo.
+        // M√©todo de extensi√≥n: se usa como  inicio.EstaEnHorarioLaboral(fin)
+        // La cita debe empezar y terminar el mismo d√≠a, dentro del horario, y no en domingo.
         public static bool EstaEnHorarioLaboral(this DateTime inicio, DateTime fin)
         {
             if (inicio.DayOfWeek == DayOfWeek.Sunday)

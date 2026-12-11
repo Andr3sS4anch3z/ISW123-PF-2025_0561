@@ -7,8 +7,8 @@ namespace Salon_Rosa.Negocios
     // Validaciones que se repiten en varias clases de negocios
     public class Validaciones
     {
-        // Acepta el teléfono con o sin guiones o espacios y exige 10 dígitos.
-        // Devuelve el teléfono ya con formato: 809-555-0101
+        // Acepta el telÃ©fono con o sin guiones o espacios y exige 10 dÃ­gitos.
+        // Devuelve el telÃ©fono ya con formato: 809-555-0101
         public static bool TelefonoValido(string telefono, out string formateado)
         {
             formateado = string.Empty;

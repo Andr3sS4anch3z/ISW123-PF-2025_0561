@@ -50,7 +50,7 @@ namespace ISW123_PF_2025_0561
             label1.Name = "label1";
             label1.Size = new Size(456, 46);
             label1.TabIndex = 0;
-            label1.Text = "¿Qué Necesitas hoy?";
+            label1.Text = "Â¿QuÃ© Necesitas hoy?";
             label1.Click += label1_Click;
             // 
             // label2

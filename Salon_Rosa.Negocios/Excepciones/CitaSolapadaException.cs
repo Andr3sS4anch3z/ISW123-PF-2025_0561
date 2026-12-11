@@ -10,7 +10,7 @@ namespace Salon_Rosa.Negocios
 
         public CitaSolapadaException(DateTime inicioExistente, DateTime finExistente)
             : base("El estilista ya tiene una cita de " + inicioExistente.ToString("h:mm tt") +
-                   " a " + finExistente.ToString("h:mm tt") + " ese día.")
+                   " a " + finExistente.ToString("h:mm tt") + " ese dÃ­a.")
         {
             InicioExistente = inicioExistente;
             FinExistente = finExistente;

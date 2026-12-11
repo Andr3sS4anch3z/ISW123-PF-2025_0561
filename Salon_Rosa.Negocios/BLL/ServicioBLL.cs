@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Salon_Rosa.Datos;
 using System;
 using System.Collections.Generic;
@@ -17,7 +16,7 @@ namespace Salon_Rosa.Negocios
 
         public string Registrar(Servicio s)
         {
-            string error = ValidarYLimpiar(s);
+            string? error = ValidarYLimpiar(s);
             if (error != null)
             {
                 return error;
@@ -35,11 +34,11 @@ namespace Salon_Rosa.Negocios
                     ? "OK: Servicio registrado exitosamente."
                     : "ERROR: No se pudo guardar en la base de datos.";
             }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            catch (Exception ex) when (ErroresBD.EsDuplicado(ex))
             {
                 return "ERROR: Ya existe un servicio con ese nombre.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -52,7 +51,7 @@ namespace Salon_Rosa.Negocios
                 return "ERROR: Debe seleccionar un servicio.";
             }
 
-            string error = ValidarYLimpiar(s);
+            string? error = ValidarYLimpiar(s);
             if (error != null)
             {
                 return error;
@@ -70,11 +69,11 @@ namespace Salon_Rosa.Negocios
                     ? "OK: Servicio actualizado exitosamente."
                     : "ERROR: El servicio no existe.";
             }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            catch (Exception ex) when (ErroresBD.EsDuplicado(ex))
             {
                 return "ERROR: Ya existe otro servicio con ese nombre.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -94,11 +93,11 @@ namespace Salon_Rosa.Negocios
                     ? "OK: Servicio eliminado."
                     : "ERROR: El servicio no existe.";
             }
-            catch (SqlException ex) when (ex.Number == 547)
+            catch (Exception ex) when (ErroresBD.EsLlaveForanea(ex))
             {
-                return "ERROR: No se puede eliminar un servicio que ya se usó en citas.";
+                return "ERROR: No se puede eliminar un servicio que ya se usÃ³ en citas.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -109,12 +108,12 @@ namespace Salon_Rosa.Negocios
             return _dal.ObtenerTodos();
         }
 
-        public Servicio ObtenerPorId(int codServicio)
+        public Servicio? ObtenerPorId(int codServicio)
         {
             return _dal.ObtenerPorId(codServicio);
         }
 
-        // Búsqueda sin importar mayúsculas ni minúsculas
+        // BÃºsqueda sin importar mayÃºsculas ni minÃºsculas
         public List<Servicio> Buscar(string texto)
         {
             List<Servicio> todos = _dal.ObtenerTodos();
@@ -130,7 +129,7 @@ namespace Salon_Rosa.Negocios
                         .ToList();
         }
 
-        private string ValidarYLimpiar(Servicio s)
+        private string? ValidarYLimpiar(Servicio s)
         {
             if (string.IsNullOrWhiteSpace(s.Nombre))
             {
@@ -159,7 +158,7 @@ namespace Salon_Rosa.Negocios
 
             if (s.DuracionMinutos < DuracionMinima || s.DuracionMinutos > DuracionMaxima)
             {
-                return "ERROR: La duración debe estar entre 30 minutos y 3 horas (180 minutos).";
+                return "ERROR: La duraciÃ³n debe estar entre 30 minutos y 3 horas (180 minutos).";
             }
 
             s.Nombre = s.Nombre.Trim();

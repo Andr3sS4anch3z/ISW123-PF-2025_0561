@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Data.SqlClient;
 using Salon_Rosa.Datos;
 
 namespace Salon_Rosa.Negocios
 {
     public class CitaBLL
     {
-        // Regla 5: la comisiÛn es el 40 % del precio del servicio
+        // Regla 5: la comisi√≥n es el 40 % del precio del servicio
         public const decimal PorcentajeComision = 0.40m;
 
         private readonly CitaDAL _citaDAL = new CitaDAL();
@@ -18,12 +17,12 @@ namespace Salon_Rosa.Negocios
 
         // Evento propio. Es static para que frmPrincipal se suscriba una sola vez
         // y reciba los avisos aunque cada formulario cree su propio CitaBLL.
-        public static event EventHandler<CambioEstadoEventArgs> EstadoCambiado;
+        public static event EventHandler<CambioEstadoEventArgs>? EstadoCambiado;
 
         // ---------------------------------------------------------------
         // Agendar (reglas 1 y 3)
         // El formulario llena Cod_Cliente, Cod_Estilista, Cod_Servicio y FechaHoraInicio.
-        // AquÌ se calculan la hora de fin, el precio y el estado inicial.
+        // Aqu√≠ se calculan la hora de fin, el precio y el estado inicial.
         // ---------------------------------------------------------------
         public string Agendar(Cita c)
         {
@@ -44,9 +43,9 @@ namespace Salon_Rosa.Negocios
 
             try
             {
-                Cliente cliente = _clienteDAL.ObtenerPorId(c.Cod_Cliente);
-                Estilista estilista = _estilistaDAL.ObtenerPorId(c.Cod_Estilista);
-                Servicio servicio = _servicioDAL.ObtenerPorId(c.Cod_Servicio);
+                Cliente? cliente = _clienteDAL.ObtenerPorId(c.Cod_Cliente);
+                Estilista? estilista = _estilistaDAL.ObtenerPorId(c.Cod_Estilista);
+                Servicio? servicio = _servicioDAL.ObtenerPorId(c.Cod_Servicio);
 
                 if (cliente == null)
                 {
@@ -60,7 +59,7 @@ namespace Salon_Rosa.Negocios
 
                 if (!estilista.Activo)
                 {
-                    return "ERROR: El estilista seleccionado est· inactivo.";
+                    return "ERROR: El estilista seleccionado est√° inactivo.";
                 }
 
                 if (servicio == null)
@@ -97,7 +96,7 @@ namespace Salon_Rosa.Negocios
             {
                 return "ERROR: " + ex.Message;
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -107,7 +106,7 @@ namespace Salon_Rosa.Negocios
         {
             if (inicio <= DateTime.Now)
             {
-                throw new HorarioInvalidoException("No se puede agendar una cita en una fecha u hora que ya pasÛ.");
+                throw new HorarioInvalidoException("No se puede agendar una cita en una fecha u hora que ya pas√≥.");
             }
         }
 
@@ -116,7 +115,7 @@ namespace Salon_Rosa.Negocios
             if (!inicio.EstaEnHorarioLaboral(fin))
             {
                 throw new HorarioInvalidoException(
-                    "El salÛn atiende de lunes a s·bado, de 9:00 AM a 7:00 PM, " +
+                    "El sal√≥n atiende de lunes a s√°bado, de 9:00 AM a 7:00 PM, " +
                     "y la cita debe terminar antes del cierre.");
             }
         }
@@ -126,7 +125,7 @@ namespace Salon_Rosa.Negocios
         {
             List<Cita> citasDelDia = _citaDAL.ObtenerPorEstilistaYDia(codEstilista, inicio);
 
-            Cita choque = citasDelDia.FirstOrDefault(otra =>
+            Cita? choque = citasDelDia.FirstOrDefault(otra =>
                 inicio < otra.FechaHoraFin && otra.FechaHoraInicio < fin);
 
             if (choque != null)
@@ -155,7 +154,7 @@ namespace Salon_Rosa.Negocios
         }
 
         // Ciclo permitido: Pendiente -> Confirmada -> Completada, y Pendiente -> Cancelada.
-        // Es p˙blico y est·tico para que los formularios activen o desactiven sus botones
+        // Es p√∫blico y est√°tico para que los formularios activen o desactiven sus botones
         // con la misma regla que usa el negocio.
         public static bool TransicionPermitida(EstadoCita actual, EstadoCita nuevo)
         {
@@ -173,7 +172,7 @@ namespace Salon_Rosa.Negocios
             return actual switch
             {
                 EstadoCita.Completada => "La cita ya fue completada y no se puede modificar.",
-                EstadoCita.Cancelada => "La cita est· cancelada y no se puede modificar.",
+                EstadoCita.Cancelada => "La cita est√° cancelada y no se puede modificar.",
                 EstadoCita.Confirmada when nuevo == EstadoCita.Cancelada => "Solo se pueden cancelar las citas pendientes.",
                 EstadoCita.Pendiente when nuevo == EstadoCita.Completada => "La cita debe confirmarse antes de completarse.",
                 _ => "No se puede pasar una cita de " + actual + " a " + nuevo + "."
@@ -189,7 +188,7 @@ namespace Salon_Rosa.Negocios
 
             try
             {
-                Cita cita = _citaDAL.ObtenerPorId(codCita);
+                Cita? cita = _citaDAL.ObtenerPorId(codCita);
                 if (cita == null)
                 {
                     return "ERROR: La cita no existe.";
@@ -209,7 +208,7 @@ namespace Salon_Rosa.Negocios
                 {
                     decimal comision = CalcularComision(cita.PrecioCobrado);
                     ok = _citaDAL.Completar(codCita, comision);
-                    mensajeOk = "OK: Cita completada. ComisiÛn del estilista: " + comision.ComoMoneda() + ".";
+                    mensajeOk = "OK: Cita completada. Comisi√≥n del estilista: " + comision.ComoMoneda() + ".";
                 }
                 else
                 {
@@ -231,7 +230,7 @@ namespace Salon_Rosa.Negocios
             {
                 return "ERROR: " + ex.Message;
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -246,12 +245,12 @@ namespace Salon_Rosa.Negocios
         // ---------------------------------------------------------------
         // Consultas
         // ---------------------------------------------------------------
-        public Cita ObtenerPorId(int codCita)
+        public Cita? ObtenerPorId(int codCita)
         {
             return _citaDAL.ObtenerPorId(codCita);
         }
 
-        // Lista de frmCitas. estado = null significa "todos"; fecha = null significa "cualquier dÌa".
+        // Lista de frmCitas. estado = null significa "todos"; fecha = null significa "cualquier d√≠a".
         // El filtro es una lambda guardada en un delegado Func.
         public List<DetalleCita> ObtenerDetalle(EstadoCita? estado, DateTime? fecha)
         {

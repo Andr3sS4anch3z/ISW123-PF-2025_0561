@@ -1,7 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
-using Microsoft.Data.SqlClient;
-
+using System.Linq;
 
 namespace Salon_Rosa.Datos
 {
@@ -9,136 +9,76 @@ namespace Salon_Rosa.Datos
     {
         public bool Insertar(Servicio s)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                INSERT INTO SERVICIO (Nombre, Precio, DuracionMinutos)
-                VALUES (@Nombre, @Precio, @Duracion)", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Nombre", s.Nombre);
-                cmd.Parameters.AddWithValue("@Precio", s.Precio);
-                cmd.Parameters.AddWithValue("@Duracion", s.DuracionMinutos);
-
-                int filas = cmd.ExecuteNonQuery();
-                return filas > 0;
+                db.Servicios.Add(s);
+                return db.SaveChanges() > 0;
             }
         }
 
         public List<Servicio> ObtenerTodos()
         {
-            var lista = new List<Servicio>();
-
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(
-                "SELECT Cod_Servicio, Nombre, Precio, DuracionMinutos FROM SERVICIO ORDER BY Nombre", con))
-            using (var reader = cmd.ExecuteReader())
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                while (reader.Read())
-                {
-                    lista.Add(LeerServicio(reader));
-                }
+                return db.Servicios.AsNoTracking().OrderBy(s => s.Nombre).ToList();
             }
-            return lista;
         }
 
-        public Servicio ObtenerPorId(int codServicio)
+        public Servicio? ObtenerPorId(int codServicio)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(
-                "SELECT Cod_Servicio, Nombre, Precio, DuracionMinutos FROM SERVICIO WHERE Cod_Servicio = @Cod", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Cod", codServicio);
-                using (var reader = cmd.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        return LeerServicio(reader);
-                    }
-                    return null;
-                }
+                return db.Servicios.AsNoTracking().FirstOrDefault(s => s.Cod_Servicio == codServicio);
             }
         }
 
         public List<Servicio> Buscar(string texto)
         {
-            var lista = new List<Servicio>();
-
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                SELECT Cod_Servicio, Nombre, Precio, DuracionMinutos
-                FROM SERVICIO
-                WHERE Nombre LIKE @Texto
-                ORDER BY Nombre", con))
+            string patron = "%" + texto + "%";
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Texto", "%" + texto + "%");
-                using (var reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        lista.Add(LeerServicio(reader));
-                    }
-                }
+                return db.Servicios.AsNoTracking()
+                    .Where(s => EF.Functions.Like(s.Nombre, patron))
+                    .OrderBy(s => s.Nombre)
+                    .ToList();
             }
-            return lista;
         }
 
-        // Al insertar se pasa codExcluir = 0; al actualizar, el código del servicio editado
+        // Al insertar se pasa codExcluir = 0; al actualizar, el cÃ³digo del servicio editado
         public bool ExisteNombre(string nombre, int codExcluir)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(
-                "SELECT COUNT(*) FROM SERVICIO WHERE Nombre = @Nombre AND Cod_Servicio <> @Cod", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Nombre", nombre);
-                cmd.Parameters.AddWithValue("@Cod", codExcluir);
-
-                int cantidad = (int)cmd.ExecuteScalar();
-                return cantidad > 0;
+                return db.Servicios.Any(s => s.Nombre == nombre && s.Cod_Servicio != codExcluir);
             }
         }
 
         public bool Actualizar(Servicio s)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(@"
-                UPDATE SERVICIO SET
-                    Nombre          = @Nombre,
-                    Precio          = @Precio,
-                    DuracionMinutos = @Duracion
-                WHERE Cod_Servicio = @Cod", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Cod", s.Cod_Servicio);
-                cmd.Parameters.AddWithValue("@Nombre", s.Nombre);
-                cmd.Parameters.AddWithValue("@Precio", s.Precio);
-                cmd.Parameters.AddWithValue("@Duracion", s.DuracionMinutos);
+                var actual = db.Servicios.Find(s.Cod_Servicio);
+                if (actual == null) return false;
 
-                int filas = cmd.ExecuteNonQuery();
-                return filas > 0;
+                actual.Nombre = s.Nombre;
+                actual.Precio = s.Precio;
+                actual.DuracionMinutos = s.DuracionMinutos;
+                db.SaveChanges();
+                return true;
             }
         }
 
-        // Falla con SqlException (error 547) si el servicio ya se usó en alguna cita
+        // Falla con DbUpdateException (llave forÃ¡nea) si el servicio ya se usÃ³ en alguna cita
         public bool Eliminar(int codServicio)
         {
-            using (var con = ConexionBD.ObtenerConexion())
-            using (var cmd = new SqlCommand(
-                "DELETE FROM SERVICIO WHERE Cod_Servicio = @Cod", con))
+            using (var db = ConexionBD.ObtenerContexto())
             {
-                cmd.Parameters.AddWithValue("@Cod", codServicio);
+                var actual = db.Servicios.Find(codServicio);
+                if (actual == null) return false;
 
-                int filas = cmd.ExecuteNonQuery();
-                return filas > 0;
+                db.Servicios.Remove(actual);
+                return db.SaveChanges() > 0;
             }
-        }
-
-        private Servicio LeerServicio(SqlDataReader reader)
-        {
-            return new Servicio
-            {
-                Cod_Servicio = reader.GetInt32(0),
-                Nombre = reader.GetString(1),
-                Precio = reader.GetDecimal(2),
-                DuracionMinutos = reader.GetInt32(3)
-            };
         }
     }
 }

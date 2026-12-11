@@ -23,7 +23,7 @@ namespace Salon_Rosa.Negocios
             }
             _iniciado = true;
 
-            // La lambda filtra qué avisos interesan
+            // La lambda filtra quÃ© avisos interesan
             CitaBLL.EstadoCambiado += (sender, e) =>
             {
                 if (e.EstadoNuevo == EstadoCita.Completada || e.EstadoNuevo == EstadoCita.Cancelada)
@@ -41,7 +41,7 @@ namespace Salon_Rosa.Negocios
             }
             catch (IOException)
             {
-                // Si no se puede escribir el log, la cita ya quedó guardada: no se interrumpe nada.
+                // Si no se puede escribir el log, la cita ya quedÃ³ guardada: no se interrumpe nada.
             }
             catch (UnauthorizedAccessException)
             {

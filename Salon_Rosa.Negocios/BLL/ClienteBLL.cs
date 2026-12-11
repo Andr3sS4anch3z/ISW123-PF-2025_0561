@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Salon_Rosa.Datos;
 using System;
 using System.Collections.Generic;
@@ -13,7 +12,7 @@ namespace Salon_Rosa.Negocios.BLL
 
         public string Registrar(Cliente c)
         {
-            string error = ValidarYLimpiar(c);
+            string? error = ValidarYLimpiar(c);
             if (error != null)
             {
                 return error;
@@ -23,7 +22,7 @@ namespace Salon_Rosa.Negocios.BLL
             {
                 if (_dal.ExisteTelefono(c.Telefono, 0))
                 {
-                    return "ERROR: Ya existe un cliente con ese teléfono.";
+                    return "ERROR: Ya existe un cliente con ese telÃ©fono.";
                 }
 
                 bool ok = _dal.Insertar(c);
@@ -31,11 +30,11 @@ namespace Salon_Rosa.Negocios.BLL
                     ? "OK: Cliente registrado exitosamente."
                     : "ERROR: No se pudo guardar en la base de datos.";
             }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            catch (Exception ex) when (ErroresBD.EsDuplicado(ex))
             {
-                return "ERROR: Ya existe un cliente con ese teléfono.";
+                return "ERROR: Ya existe un cliente con ese telÃ©fono.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -48,7 +47,7 @@ namespace Salon_Rosa.Negocios.BLL
                 return "ERROR: Debe seleccionar un cliente.";
             }
 
-            string error = ValidarYLimpiar(c);
+            string? error = ValidarYLimpiar(c);
             if (error != null)
             {
                 return error;
@@ -58,7 +57,7 @@ namespace Salon_Rosa.Negocios.BLL
             {
                 if (_dal.ExisteTelefono(c.Telefono, c.Cod_Cliente))
                 {
-                    return "ERROR: Ya existe otro cliente con ese teléfono.";
+                    return "ERROR: Ya existe otro cliente con ese telÃ©fono.";
                 }
 
                 bool ok = _dal.Actualizar(c);
@@ -66,11 +65,11 @@ namespace Salon_Rosa.Negocios.BLL
                     ? "OK: Cliente actualizado exitosamente."
                     : "ERROR: El cliente no existe.";
             }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            catch (Exception ex) when (ErroresBD.EsDuplicado(ex))
             {
-                return "ERROR: Ya existe otro cliente con ese teléfono.";
+                return "ERROR: Ya existe otro cliente con ese telÃ©fono.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -90,11 +89,11 @@ namespace Salon_Rosa.Negocios.BLL
                     ? "OK: Cliente eliminado."
                     : "ERROR: El cliente no existe.";
             }
-            catch (SqlException ex) when (ex.Number == 547)
+            catch (Exception ex) when (ErroresBD.EsLlaveForanea(ex))
             {
                 return "ERROR: No se puede eliminar un cliente que tiene citas registradas.";
             }
-            catch (SqlException)
+            catch (Exception ex) when (ErroresBD.EsErrorDeBD(ex))
             {
                 return "ERROR: No se pudo acceder a la base de datos.";
             }
@@ -105,12 +104,12 @@ namespace Salon_Rosa.Negocios.BLL
             return _dal.ObtenerTodos();
         }
 
-        public Cliente ObtenerPorId(int codCliente)
+        public Cliente? ObtenerPorId(int codCliente)
         {
             return _dal.ObtenerPorId(codCliente);
         }
 
-        // Búsqueda sin importar mayúsculas ni minúsculas
+        // BÃºsqueda sin importar mayÃºsculas ni minÃºsculas
         public List<Cliente> Buscar(string texto)
         {
             List<Cliente> todos = _dal.ObtenerTodos();
@@ -129,9 +128,9 @@ namespace Salon_Rosa.Negocios.BLL
                 .ToList();
         }
 
-        // Devuelve el mensaje de error, o null si todo está bien.
-        // También limpia los espacios y le da formato al teléfono.
-        private string ValidarYLimpiar(Cliente c)
+        // Devuelve el mensaje de error, o null si todo estÃ¡ bien.
+        // TambiÃ©n limpia los espacios y le da formato al telÃ©fono.
+        private string? ValidarYLimpiar(Cliente c)
         {
             if (string.IsNullOrWhiteSpace(c.Nombre) ||
                 string.IsNullOrWhiteSpace(c.Apellido) ||
@@ -147,7 +146,7 @@ namespace Salon_Rosa.Negocios.BLL
 
             if (!Validaciones.TelefonoValido(c.Telefono, out string telefono))
             {
-                return "ERROR: El teléfono debe tener 10 dígitos (ejemplo: 809-555-0101).";
+                return "ERROR: El telÃ©fono debe tener 10 dÃ­gitos (ejemplo: 809-555-0101).";
             }
 
             c.Nombre = c.Nombre.Trim();

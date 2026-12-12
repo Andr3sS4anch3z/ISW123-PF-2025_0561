@@ -50,6 +50,8 @@ namespace ISW123_PF_2025_0561
             dtpFiltroFecha = new DateTimePicker();
             btnCompletar = new Button();
             btnCancelarCita = new Button();
+            label7 = new Label();
+            label8 = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvCitas).BeginInit();
             SuspendLayout();
             // 
@@ -57,7 +59,7 @@ namespace ISW123_PF_2025_0561
             // 
             chkFiltrarFecha.AutoSize = true;
             chkFiltrarFecha.Font = new Font("Snap ITC", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            chkFiltrarFecha.Location = new Point(689, 88);
+            chkFiltrarFecha.Location = new Point(730, 86);
             chkFiltrarFecha.Name = "chkFiltrarFecha";
             chkFiltrarFecha.Size = new Size(195, 23);
             chkFiltrarFecha.TabIndex = 51;
@@ -111,7 +113,7 @@ namespace ISW123_PF_2025_0561
             // 
             label6.AutoSize = true;
             label6.Font = new Font("Snap ITC", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label6.Location = new Point(603, 122);
+            label6.Location = new Point(671, 122);
             label6.Name = "label6";
             label6.Size = new Size(96, 27);
             label6.TabIndex = 46;
@@ -121,7 +123,7 @@ namespace ISW123_PF_2025_0561
             // 
             label5.AutoSize = true;
             label5.Font = new Font("Snap ITC", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label5.Location = new Point(603, 58);
+            label5.Location = new Point(671, 52);
             label5.Name = "label5";
             label5.Size = new Size(96, 27);
             label5.TabIndex = 40;
@@ -131,7 +133,7 @@ namespace ISW123_PF_2025_0561
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Snap ITC", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label4.Location = new Point(50, 131);
+            label4.Location = new Point(56, 131);
             label4.Name = "label4";
             label4.Size = new Size(118, 27);
             label4.TabIndex = 39;
@@ -211,26 +213,24 @@ namespace ISW123_PF_2025_0561
             // 
             lblPrecio.AutoSize = true;
             lblPrecio.Font = new Font("Snap ITC", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblPrecio.Location = new Point(82, 171);
+            lblPrecio.Location = new Point(442, 52);
             lblPrecio.Name = "lblPrecio";
-            lblPrecio.Size = new Size(83, 27);
+            lblPrecio.Size = new Size(0, 27);
             lblPrecio.TabIndex = 58;
-            lblPrecio.Text = "Fecha";
             // 
             // lblHoraFin
             // 
             lblHoraFin.AutoSize = true;
             lblHoraFin.Font = new Font("Snap ITC", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblHoraFin.Location = new Point(94, 201);
+            lblHoraFin.Location = new Point(442, 89);
             lblHoraFin.Name = "lblHoraFin";
-            lblHoraFin.Size = new Size(71, 27);
+            lblHoraFin.Size = new Size(0, 27);
             lblHoraFin.TabIndex = 59;
-            lblHoraFin.Text = "Hora";
             // 
             // cboFiltroEstado
             // 
             cboFiltroEstado.FormattingEnabled = true;
-            cboFiltroEstado.Location = new Point(705, 57);
+            cboFiltroEstado.Location = new Point(773, 52);
             cboFiltroEstado.Name = "cboFiltroEstado";
             cboFiltroEstado.Size = new Size(250, 28);
             cboFiltroEstado.TabIndex = 60;
@@ -238,7 +238,7 @@ namespace ISW123_PF_2025_0561
             // 
             // dtpFiltroFecha
             // 
-            dtpFiltroFecha.Location = new Point(705, 122);
+            dtpFiltroFecha.Location = new Point(773, 122);
             dtpFiltroFecha.Name = "dtpFiltroFecha";
             dtpFiltroFecha.Size = new Size(250, 27);
             dtpFiltroFecha.TabIndex = 61;
@@ -266,12 +266,34 @@ namespace ISW123_PF_2025_0561
             btnCancelarCita.UseVisualStyleBackColor = true;
             btnCancelarCita.Click += btnCancelarCita_Click;
             // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Font = new Font("Snap ITC", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label7.Location = new Point(56, 165);
+            label7.Name = "label7";
+            label7.Size = new Size(83, 27);
+            label7.TabIndex = 64;
+            label7.Text = "Fecha";
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Font = new Font("Snap ITC", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label8.Location = new Point(56, 198);
+            label8.Name = "label8";
+            label8.Size = new Size(71, 27);
+            label8.TabIndex = 65;
+            label8.Text = "Hora";
+            // 
             // frmCitas
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Plum;
             ClientSize = new Size(1035, 554);
+            Controls.Add(label8);
+            Controls.Add(label7);
             Controls.Add(btnCancelarCita);
             Controls.Add(btnCompletar);
             Controls.Add(dtpFiltroFecha);
@@ -325,5 +347,7 @@ namespace ISW123_PF_2025_0561
         private DateTimePicker dtpFiltroFecha;
         private Button btnCompletar;
         private Button btnCancelarCita;
+        private Label label7;
+        private Label label8;
     }
 }

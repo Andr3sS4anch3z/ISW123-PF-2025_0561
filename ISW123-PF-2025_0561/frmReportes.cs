@@ -46,9 +46,9 @@ namespace ISW123_PF_2025_0561
             txtReporte.WordWrap = false;
             txtReporte.Font = new Font("Consolas", 10F);
 
-            pgbProgreso.Minimum = 0;      // borrar si no usan ProgressBar
-            pgbProgreso.Maximum = 100;    // borrar si no usan ProgressBar
-            pgbProgreso.Value = 0;        // borrar si no usan ProgressBar
+            pgbProgreso.Minimum = 0;      
+            pgbProgreso.Maximum = 100;    
+            pgbProgreso.Value = 0;        
 
             lblEstado.Text = "Listo para generar";
         }
@@ -95,7 +95,7 @@ namespace ISW123_PF_2025_0561
             _cts = new CancellationTokenSource();
             EstablecerProcesando(true);
             txtReporte.Clear();
-            pgbProgreso.Value = 0;   // borrar si no usan ProgressBar
+            pgbProgreso.Value = 0;   
 
             int codEstilista = cboEstilista.SelectedValue is int cod ? cod : 0;
 
@@ -103,7 +103,7 @@ namespace ISW123_PF_2025_0561
             // así que puede tocar los controles sin problema
             var progreso = new Progress<int>(valor =>
             {
-                pgbProgreso.Value = valor;   // borrar si no usan ProgressBar
+                pgbProgreso.Value = valor;   
                 lblEstado.Text = "Procesando... " + valor + " %";
             });
 
@@ -131,7 +131,7 @@ namespace ISW123_PF_2025_0561
                 }
 
                 lblEstado.Text = "Cancelado";
-                pgbProgreso.Value = 0;   // borrar si no usan ProgressBar
+                pgbProgreso.Value = 0;   
             }
             finally
             {

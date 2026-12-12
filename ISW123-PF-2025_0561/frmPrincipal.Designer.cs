@@ -37,6 +37,7 @@ namespace ISW123_PF_2025_0561
             btnReportes = new Button();
             btnSalir = new Button();
             lstAvisos = new ListBox();
+            lblAvisos = new Label();
             SuspendLayout();
             // 
             // label1
@@ -74,6 +75,7 @@ namespace ISW123_PF_2025_0561
             btnCliente.TabIndex = 2;
             btnCliente.Text = "Clientes";
             btnCliente.UseVisualStyleBackColor = true;
+            btnCliente.Click += btnCliente_Click;
             // 
             // btnEstilistas
             // 
@@ -83,6 +85,7 @@ namespace ISW123_PF_2025_0561
             btnEstilistas.TabIndex = 3;
             btnEstilistas.Text = "Estilistas";
             btnEstilistas.UseVisualStyleBackColor = true;
+            btnEstilistas.Click += btnEstilistas_Click;
             // 
             // btnServicios
             // 
@@ -92,6 +95,7 @@ namespace ISW123_PF_2025_0561
             btnServicios.TabIndex = 4;
             btnServicios.Text = "Servicios";
             btnServicios.UseVisualStyleBackColor = true;
+            btnServicios.Click += btnServicios_Click;
             // 
             // btnCitas
             // 
@@ -101,6 +105,7 @@ namespace ISW123_PF_2025_0561
             btnCitas.TabIndex = 5;
             btnCitas.Text = "Citas";
             btnCitas.UseVisualStyleBackColor = true;
+            btnCitas.Click += btnCitas_Click;
             // 
             // btnReportes
             // 
@@ -110,6 +115,7 @@ namespace ISW123_PF_2025_0561
             btnReportes.TabIndex = 6;
             btnReportes.Text = "Reportes";
             btnReportes.UseVisualStyleBackColor = true;
+            btnReportes.Click += btnReportes_Click;
             // 
             // btnSalir
             // 
@@ -119,14 +125,27 @@ namespace ISW123_PF_2025_0561
             btnSalir.TabIndex = 7;
             btnSalir.Text = "Salir";
             btnSalir.UseVisualStyleBackColor = true;
+            btnSalir.Click += btnSalir_Click;
             // 
             // lstAvisos
             // 
             lstAvisos.FormattingEnabled = true;
-            lstAvisos.Location = new Point(12, 349);
+            lstAvisos.HorizontalScrollbar = true;
+            lstAvisos.Location = new Point(12, 380);
             lstAvisos.Name = "lstAvisos";
             lstAvisos.Size = new Size(475, 84);
             lstAvisos.TabIndex = 8;
+            // 
+            // lblAvisos
+            // 
+            lblAvisos.AutoSize = true;
+            lblAvisos.Font = new Font("Snap ITC", 12F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 0);
+            lblAvisos.Location = new Point(137, 350);
+            lblAvisos.Name = "lblAvisos";
+            lblAvisos.Size = new Size(250, 27);
+            lblAvisos.TabIndex = 9;
+            lblAvisos.Text = "Avisos del Sistema";
+            lblAvisos.Click += label3_Click;
             // 
             // frmPrincipal
             // 
@@ -134,7 +153,8 @@ namespace ISW123_PF_2025_0561
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Plum;
             BackgroundImageLayout = ImageLayout.Center;
-            ClientSize = new Size(527, 445);
+            ClientSize = new Size(527, 487);
+            Controls.Add(lblAvisos);
             Controls.Add(lstAvisos);
             Controls.Add(btnSalir);
             Controls.Add(btnReportes);
@@ -148,7 +168,7 @@ namespace ISW123_PF_2025_0561
             MaximizeBox = false;
             Name = "frmPrincipal";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "El Salon De Rosa";
+            Text = "+";
             Load += frmPrincipal_Load;
             ResumeLayout(false);
             PerformLayout();
@@ -165,5 +185,6 @@ namespace ISW123_PF_2025_0561
         private Button btnReportes;
         private Button btnSalir;
         private ListBox lstAvisos;
+        private Label lblAvisos;
     }
 }

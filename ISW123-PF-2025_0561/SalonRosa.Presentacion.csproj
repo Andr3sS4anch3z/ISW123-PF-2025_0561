@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Salon_Rosa.Datos\Salon_Rosa.Datos.csproj" />
     <ProjectReference Include="..\Salon_Rosa.Negocios\Salon_Rosa.Negocios.csproj" />
   </ItemGroup>
 

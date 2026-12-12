@@ -10,17 +10,18 @@ namespace Salon_Rosa.Datos
 
         public static SqlConnection ObtenerConexion()
         {
-            return new SqlConnection(CadenaConexion);
+            var con = new SqlConnection(CadenaConexion);
+            con.Open();
+            return con;
         }
 
         public static bool ProbarConexion(out string mensaje)
         {
             try
             {
-                using (SqlConnection conexion = ObtenerConexion())
+                using (var con = ObtenerConexion())
                 {
-                    conexion.Open();
-                    mensaje = "Conexión exitosa a la base de datos " + conexion.Database;
+                    mensaje = "Conexión exitosa a la base de datos " + con.Database;
                     return true;
                 }
             }
